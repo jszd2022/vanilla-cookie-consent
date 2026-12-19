@@ -40,6 +40,21 @@ class ConsentResponse {
     }
 
     /**
+     * Add cookies returned by a withdrawal callback to the response.
+     */
+    public function handleWithdrawal(Cookie|CookiesGroup $instance): static {
+        if (!$instance->hasWithdrawalCallback()) {
+            return $this;
+        }
+
+        $consent = $instance->getWithdrawalResult();
+
+        $this->attachCookies($consent->getCookies());
+
+        return $this;
+    }
+
+    /**
      * Add multiple cookies to the consent response.
      */
     public function attachCookies(array $cookies): static {
@@ -57,6 +72,13 @@ class ConsentResponse {
         $this->cookies[] = $cookie;
 
         return $this;
+    }
+
+    /**
+     * Get the cookies attached to the response.
+     */
+    public function getResponseCookies(): array {
+        return $this->cookies;
     }
 
     /**

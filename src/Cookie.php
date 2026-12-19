@@ -12,6 +12,7 @@ use JSzD\VanillaCookieConsent\Concerns;
 class Cookie {
     use Concerns\HasAttributes;
     use Concerns\HasConsentCallback;
+    use Concerns\HasWithdrawalCallback;
 
     /**
      * The cookie's name.

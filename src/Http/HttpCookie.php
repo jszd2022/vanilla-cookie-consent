@@ -40,6 +40,10 @@ class HttpCookie {
         return $this->name;
     }
 
+    public function getMinutes(): int {
+        return $this->minutes;
+    }
+
     public function setCookie(): void {
         $timestamp = time() + ($this->minutes * 60);
         setcookie($this->name, $this->value, $timestamp, $this->path, $this->domain, $this->secure, $this->httpOnly);

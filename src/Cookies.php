@@ -11,6 +11,7 @@ use JSzD\VanillaCookieConsent\Factories\TranslationFactory;
  * @method static bool shouldDisplayNotice()
  * @method static bool hasConsentFor(string $key)
  * @method static ConsentResponse accept(string|array $categories = '*')
+ * @method static ConsentResponse getWithdrawalResponse()
  * @method static string renderScripts(bool $withDefault = true)
  * @method static string getNoticeScripts(bool $withDefault)
  * @method static string renderView()

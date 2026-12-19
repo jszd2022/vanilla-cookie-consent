@@ -17,6 +17,10 @@ class ResetController extends Controller {
                 'notice'  => Cookies::getNoticeMarkup(),
             ]);
 
+        foreach (Cookies::getWithdrawalResponse()->getResponseCookies() as $cookie) {
+            $response->withCookie($cookie);
+        }
+
         return $response->withoutCookie(
             cookie: lcc_config('cookie.name'),
             domain: lcc_config('cookie.domain'),
