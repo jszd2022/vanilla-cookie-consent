@@ -31,6 +31,7 @@ We've built this package with flexibility in our mind: you'll be able to customi
 3. [Registering cookies](#registering-cookies)
     - [Choosing a cookie category](#choosing-a-cookie-category)
     - [Cookie definition](#cookie-definition)
+    - [Cookie withdrawal on reset](#cookie-withdrawal-on-reset)
 4. [Checking for consent](#checking-for-consent)
 5. [Customization](#customization)
     - [The views](#the-views)
@@ -319,6 +320,36 @@ $cookie->subtitle('Darkmode preferences')->checkmark(true);
 echo $cookie->subtitle; // "brightness"
 echo $cookie->checkmark ? 'on' : 'off'; // "on"
 ```
+
+### Cookie withdrawal on reset
+
+Cookie definitions can register a withdrawal callback. The callback runs when the user triggers the existing reset action; cookies it expires are attached to the reset response, while the package's consent cookie is cleared and the consent notice is shown again. This is reset-time cleanup, not an immediate shutdown of scripts already running in the current page.
+
+For cookies that should simply be expired, use `withdrawCookies()`:
+
+```php
+use JSzD\VanillaCookieConsent\Cookies;
+
+Cookies::optional()
+    ->name('analytics')
+    ->duration(525600)
+    ->withdrawCookies(['_ga', '_gid'], path: '/', domain: '.example.com');
+```
+
+For custom cleanup, use `withdrawn()` and add expired cookies to the response with `Consent::forgetCookie()`:
+
+```php
+use JSzD\VanillaCookieConsent\Cookies;
+
+Cookies::optional()
+    ->name('custom')
+    ->withdrawn(function (Consent $consent) {
+        $consent->forgetCookie('vendor_cookie', path: '/', domain: '.example.com');
+    });
+```
+
+Set the path and domain to match those used when the integration created its cookies; a response can only expire cookies within the application's domain scope. Withdrawal callbacks should be safe to run whenever the reset action is used.
+
 
 ## Checking for consent
 
