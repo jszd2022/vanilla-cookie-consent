@@ -75,8 +75,7 @@ use JSzD\VanillaCookieConsent\Cookies;
 
 // Register the session cookie under the "required" cookies section:
 Cookies::essentials()
-    ->session()
-    ->csrf();
+    ->session();
 
 // Register all Analytics cookies at once using one single shorthand method:
 Cookies::analytics()
