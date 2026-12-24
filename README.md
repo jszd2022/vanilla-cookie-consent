@@ -1,5 +1,7 @@
 # Vanilla Cookie Consent
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/jszdavid/vanilla-cookie-consent.svg)](https://packagist.org/packages/jszdavid/vanilla-cookie-consent)
+
 Vanilla PHP port of [whitecube/laravel-cookie-consent](https://github.com/whitecube/laravel-cookie-consent)
 
 ---
