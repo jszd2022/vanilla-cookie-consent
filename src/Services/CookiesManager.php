@@ -5,12 +5,17 @@ namespace JSzD\VanillaCookieConsent\Services;
 use InvalidArgumentException;
 use JSzD\VanillaCookieConsent\ConsentResponse;
 use JSzD\VanillaCookieConsent\Cookie;
+use JSzD\VanillaCookieConsent\Cookies;
 use JSzD\VanillaCookieConsent\CookiesGroup;
+use JSzD\VanillaCookieConsent\CookiesRegistrar;
 use JSzD\VanillaCookieConsent\Factories\CookiesRegistrarFactory;
 use JSzD\VanillaCookieConsent\Http\HttpRequest;
 use JSzD\VanillaCookieConsent\Http\HttpCookie as HttpCookie;
 use function filemtime;
 
+/**
+ * @mixin CookiesRegistrar
+ */
 class CookiesManager {
 
 
@@ -124,12 +129,46 @@ class CookiesManager {
                 ->getCategories());
         }
 
+        $previousPreferences = $this->preferences;
         $this->preferences = $this->makeConsentSettings($categories);
 
         $response = $this->getConsentResponse();
+        if ($previousPreferences) {
+            $withdrawalResponse = $this->getWithdrawalResponseFor($previousPreferences, $this->preferences);
+            $response->attachCookies($withdrawalResponse->getResponseCookies());
+        }
         $response->attachCookie($this->makeConsentCookie());
 
         return $response;
+    }
+
+    /**
+     * Call all registered withdrawal callbacks and gather their cookies.
+     */
+    public function getWithdrawalResponse(): ConsentResponse {
+        return array_reduce(CookiesRegistrarFactory::getInstance()->getCategories(), function ($response, $category) {
+            return array_reduce($category->getDefined(), function (ConsentResponse $response, Cookie|CookiesGroup $instance) {
+                return $response->handleWithdrawal($instance);
+            }, $response);
+        }, new ConsentResponse());
+    }
+
+    /**
+     * Call withdrawal callbacks for items whose consent changed from granted to denied.
+     */
+    protected function getWithdrawalResponseFor(array $previousPreferences, array $newPreferences): ConsentResponse {
+        return array_reduce(CookiesRegistrarFactory::getInstance()->getCategories(), function ($response, $category) use ($previousPreferences, $newPreferences) {
+            return array_reduce($category->getDefined(), function (ConsentResponse $response, Cookie|CookiesGroup $instance) use ($previousPreferences, $newPreferences) {
+                $cookies = $instance instanceof CookiesGroup ? $instance->getCookies() : [$instance];
+
+                $wasConsented = $cookies && array_reduce($cookies, fn($consented, $cookie) => $consented && boolval($previousPreferences[$cookie->name] ?? false), true);
+                $isConsented = $cookies && array_reduce($cookies, fn($consented, $cookie) => $consented && boolval($newPreferences[$cookie->name] ?? false), true);
+
+                return $wasConsented && !$isConsented
+                    ? $response->handleWithdrawal($instance)
+                    : $response;
+            }, $response);
+        }, new ConsentResponse());
     }
 
     /**

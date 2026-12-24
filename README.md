@@ -19,7 +19,7 @@ This package provides all the tools you'll need to cover a proper EU-compliant c
 
 We've built this package with flexibility in our mind: you'll be able to customize content, behavior and styling as you wish. Here is what it looks like out of the box:
 
-![Laravel Cookie Consent in action](laravel-cookie-consent.gif)
+![Cookie Consent in action](laravel-cookie-consent.gif)
 
 ## Table of contents
 
@@ -31,6 +31,7 @@ We've built this package with flexibility in our mind: you'll be able to customi
 3. [Registering cookies](#registering-cookies)
     - [Choosing a cookie category](#choosing-a-cookie-category)
     - [Cookie definition](#cookie-definition)
+    - [Cookie withdrawal on reset](#cookie-withdrawal-on-reset)
 4. [Checking for consent](#checking-for-consent)
 5. [Customization](#customization)
     - [The views](#the-views)
@@ -75,13 +76,12 @@ use JSzD\VanillaCookieConsent\Cookies;
 
 // Register the session cookie under the "required" cookies section:
 Cookies::essentials()
-    ->session()
-    ->csrf();
+    ->session();
 
 // Register all Analytics cookies at once using one single shorthand method:
 Cookies::analytics()
     ->google(
-        id: config('cookieconsent.google_analytics.id')
+        id: config('cookieconsent.google_analytics.id'),
         anonymizeIp: config('cookieconsent.google_analytics.anonymize_ip')
     );
 
@@ -177,7 +177,7 @@ Instead of consenting each cookie individually, users grant consent to those cat
 There are 3 base categories included in this package:
 
 1. `Cookies::essentials()`: lists all cookies that add required functionality to the app. This category cannot be opted-out and automatically contains the package's consent cookie.
-    - `Cookies::essentials()->session()`: registers Laravel's "session" cookie (defined in your app's `session.cookie` configuration) ;
+    - `Cookies::essentials()->session()`: registers PHP's "session" cookie (defined in the config's `session.cookie` configuration) ;
 2. `Cookies::analytics()`: lists all cookies used for statistics and data collection.
     - `Cookies::analytics()->google(string $trackingId, bool $anonymizeIp)`: automatically lists all Google Analytics' cookies. **This will also automatically register Google Analytics' JS scripts and inject them to the layout's `<head>` only when consent is granted.** Convenient, huh?
 3. `Cookies::optional()`: lists all cookies that serve some kind of utility feature. Since this category can ben opted-out, linked features should always check if consent has been granted before queuing or relying on their cookies.
@@ -283,8 +283,6 @@ $cookie->accepted(function(Consent $consent) {
 });
 ```
 
-Other parameters can be type-hinted and will be resolved by Laravel's Service Container:
-
 ```php
 use App\Services\MyDependencyService;
 use JSzD\VanillaCookieConsent\Consent;
@@ -322,6 +320,36 @@ $cookie->subtitle('Darkmode preferences')->checkmark(true);
 echo $cookie->subtitle; // "brightness"
 echo $cookie->checkmark ? 'on' : 'off'; // "on"
 ```
+
+### Cookie withdrawal on reset
+
+Cookie definitions can register a withdrawal callback. The callback runs when the user triggers the existing reset action; cookies it expires are attached to the reset response, while the package's consent cookie is cleared and the consent notice is shown again. This is reset-time cleanup, not an immediate shutdown of scripts already running in the current page.
+
+For cookies that should simply be expired, use `withdrawCookies()`:
+
+```php
+use JSzD\VanillaCookieConsent\Cookies;
+
+Cookies::optional()
+    ->name('analytics')
+    ->duration(525600)
+    ->withdrawCookies(['_ga', '_gid'], path: '/', domain: '.example.com');
+```
+
+For custom cleanup, use `withdrawn()` and add expired cookies to the response with `Consent::forgetCookie()`:
+
+```php
+use JSzD\VanillaCookieConsent\Cookies;
+
+Cookies::optional()
+    ->name('custom')
+    ->withdrawn(function (Consent $consent) {
+        $consent->forgetCookie('vendor_cookie', path: '/', domain: '.example.com');
+    });
+```
+
+Set the path and domain to match those used when the integration created its cookies; a response can only expire cookies within the application's domain scope. Withdrawal callbacks should be safe to run whenever the reset action is used.
+
 
 ## Checking for consent
 
@@ -401,10 +429,10 @@ Keep in mind that cookie notices are supposed to work when Javascript is disable
 Since most implementations have the same needs, we've separated our Javascript code into two parts:
 
 1. A reusable Javascript library: automatically loaded via the `Cookies::renderScripts()` method, it is used to perform AJAX requests (using Axios) for all the existing API routes:
-    - `LaravelCookieConsent.acceptAll()`
-    - `LaravelCookieConsent.acceptEssentials()`
-    - `LaravelCookieConsent.configure(data)`
-    - `LaravelCookieConsent.reset()`
+    - `VanillaCookieConsent.acceptAll()`
+    - `VanillaCookieConsent.acceptEssentials()`
+    - `VanillaCookieConsent.configure(data)`
+    - `VanillaCookieConsent.reset()`
 2. A script implementing said library for our base design. Like our basic styling tag, this script is directly included in the `cookies.php` view using a `<script>` tag. Feel free to remove it and add your own interactivity logic.
 
 ### Textual content and translations
@@ -436,7 +464,7 @@ When using a custom directory, the package will look for the translations in the
 
 ### Cookie Policy Details Page
 
-Your website will need a dedicated "Cookie Policy" page containing extensive information about cookies, how and why they're used, etc. These pages also explain in detail which cookies are included. In order to keep these pages automatically up-to-date, keep in mind that this package can be used anywhere in your application using the `Whitecube\LaravelCookieConsent\Facades\Cookies` facade:
+Your website will need a dedicated "Cookie Policy" page containing extensive information about cookies, how and why they're used, etc. These pages also explain in detail which cookies are included. In order to keep these pages automatically up-to-date, keep in mind that this package can be used anywhere in your application using the `JSzD\VanillaCookieConsent\Cookies` class:
 
 ```php
 <?php ?>
