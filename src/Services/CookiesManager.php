@@ -5,12 +5,17 @@ namespace JSzD\VanillaCookieConsent\Services;
 use InvalidArgumentException;
 use JSzD\VanillaCookieConsent\ConsentResponse;
 use JSzD\VanillaCookieConsent\Cookie;
+use JSzD\VanillaCookieConsent\Cookies;
 use JSzD\VanillaCookieConsent\CookiesGroup;
+use JSzD\VanillaCookieConsent\CookiesRegistrar;
 use JSzD\VanillaCookieConsent\Factories\CookiesRegistrarFactory;
 use JSzD\VanillaCookieConsent\Http\HttpRequest;
 use JSzD\VanillaCookieConsent\Http\HttpCookie as HttpCookie;
 use function filemtime;
 
+/**
+ * @mixin CookiesRegistrar
+ */
 class CookiesManager {
 
 

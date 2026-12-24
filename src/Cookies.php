@@ -6,6 +6,7 @@ use Closure;
 use JSzD\VanillaCookieConsent\Factories\ConfigFactory;
 use JSzD\VanillaCookieConsent\Factories\CookiesManagerFactory;
 use JSzD\VanillaCookieConsent\Factories\TranslationFactory;
+use JSzD\VanillaCookieConsent\Services\CookiesManager;
 
 /**
  * @method static bool shouldDisplayNotice()
@@ -25,6 +26,7 @@ use JSzD\VanillaCookieConsent\Factories\TranslationFactory;
  * @method static CookiesRegistrar category(string $key, ?Closure $maker = null)
  * @method static array getCategories()
  * @method static bool hasCategory(string $key)
+ * @mixin CookiesManager
  */
 class Cookies {
     public static function boot(array $config = [], array $translations = [], string $locale = 'en'): void {

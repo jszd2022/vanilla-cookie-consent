@@ -4,6 +4,9 @@ namespace JSzD\VanillaCookieConsent;
 
 use Closure;
 
+/**
+ * @mixin Cookie
+ */
 class CookiesCategory {
     use Concerns\HasAttributes;
     use Concerns\HasTranslations;
