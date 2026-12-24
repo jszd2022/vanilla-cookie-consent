@@ -60,6 +60,21 @@ class Consent {
     }
 
     /**
+     * Add an expired cookie to the consent response.
+     */
+    public function forgetCookie(string $name, ?string $path = null, ?string $domain = null): static {
+        $this->cookies[] = HttpCookie::make(
+            name: $name,
+            value: null,
+            minutes: -2628000,
+            path: $path,
+            domain: $domain,
+        );
+
+        return $this;
+    }
+
+    /**
      * Add multiple script tags to the consent response.
      */
     public function script(string $tag): static {
