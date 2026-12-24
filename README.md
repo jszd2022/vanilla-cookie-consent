@@ -80,7 +80,7 @@ Cookies::essentials()
 // Register all Analytics cookies at once using one single shorthand method:
 Cookies::analytics()
     ->google(
-        id: config('cookieconsent.google_analytics.id')
+        id: config('cookieconsent.google_analytics.id'),
         anonymizeIp: config('cookieconsent.google_analytics.anonymize_ip')
     );
 
