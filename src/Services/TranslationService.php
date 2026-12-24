@@ -35,7 +35,7 @@ class TranslationService {
         }
     }
 
-    public function get(string $key, array $replace = [], string $locale = null): mixed {
+    public function get(string $key, array $replace = [], string|null $locale = null): mixed {
         $this->loadTranslations();
         $value = $this->translations ?? [];
 
